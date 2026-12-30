@@ -1,0 +1,96 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "Debug-ASanUBSan",
+      "displayName": "Debug + ASan/UBSan",
+      "description": "Debug build with AddressSanitizer and UndefinedBehaviorSanitizer (LeakSanitizer is not supported by Apple clang)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TINYINFER_ENABLE_ASAN_UBSAN": "ON",
+        "TINYINFER_ENABLE_TSAN": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "Debug-TSan",
+      "displayName": "Debug + TSan",
+      "description": "Debug build with ThreadSanitizer (mutually exclusive with ASan/UBSan)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "TINYINFER_ENABLE_ASAN_UBSAN": "OFF",
+        "TINYINFER_ENABLE_TSAN": "ON",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "RelWithDebInfo",
+      "displayName": "RelWithDebInfo",
+      "description": "Optimized build with debug info and no sanitizers (use for profiling and macOS leaks checks)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "TINYINFER_ENABLE_ASAN_UBSAN": "OFF",
+        "TINYINFER_ENABLE_TSAN": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "Debug-ASanUBSan",
+      "configurePreset": "Debug-ASanUBSan"
+    },
+    {
+      "name": "Debug-TSan",
+      "configurePreset": "Debug-TSan"
+    },
+    {
+      "name": "RelWithDebInfo",
+      "configurePreset": "RelWithDebInfo"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "Debug-ASanUBSan",
+      "configurePreset": "Debug-ASanUBSan",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "ASAN_OPTIONS": "halt_on_error=1:abort_on_error=1",
+        "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1"
+      }
+    },
+    {
+      "name": "Debug-TSan",
+      "configurePreset": "Debug-TSan",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "TSAN_OPTIONS": "halt_on_error=1"
+      }
+    },
+    {
+      "name": "RelWithDebInfo",
+      "configurePreset": "RelWithDebInfo",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
