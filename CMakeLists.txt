@@ -59,6 +59,18 @@ elseif(TINYINFER_ENABLE_TSAN)
     )
 endif()
 
+# Core runtime library.
+add_library(tinyinfer_core STATIC
+    src/core/arena_allocator.cpp
+)
+target_include_directories(tinyinfer_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(tinyinfer_core PRIVATE
+    tinyinfer_warnings
+    tinyinfer_sanitizers
+)
+
 # Provides BUILD_TESTING (ON by default) and enables CTest when ON.
 include(CTest)
 
@@ -72,4 +84,12 @@ if(BUILD_TESTING)
         tinyinfer_sanitizers
     )
     add_test(NAME smoke_test COMMAND tinyinfer_smoke_test)
+
+    add_executable(tinyinfer_arena_allocator_test tests/arena_allocator_test.cpp)
+    target_link_libraries(tinyinfer_arena_allocator_test PRIVATE
+        tinyinfer_core
+        tinyinfer_warnings
+        tinyinfer_sanitizers
+    )
+    add_test(NAME arena_allocator_test COMMAND tinyinfer_arena_allocator_test)
 endif()
